@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrinho - Raizes do Nordeste</title>
+    <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+    <div class="pagina-comum">
+
+        <div class="topo-pagina">
+            <a href="principal.html">&#8592;</a>
+            <span id="tituloTopo">Meu Carrinho</span>
+        </div>
+
+<!-- itens do carrinho -->
+        <div id="etapaCarrinho">
+
+            <div id="listaItensCarrinho">
+<!-- itens -->
+            </div>
+
+            <div class="resumo-valores">
+                <div class="linha-valor">
+                    <span>Subtotal</span>
+                    <span id="valorSubtotal">R$ 0,00</span>
+                </div>
+                <div class="linha-valor total">
+                    <span>Total dos itens</span>
+                    <span id="valorTotalItens">R$ 0,00</span>
+                </div>
+            </div>
+
+            <div class="area-botao-fixo">
+                <button class="botao-cadastrar" onclick="irParaEntrega()">Continuar</button>
+            </div>
+
+        </div>
+
+<!-- retirar na loja ou entregar no endereco -->
+        <div id="etapaEntrega" style="display: none;">
+
+            <div style="padding: 16px;">
+
+                <div class="opcao-entrega selecionada" onclick="escolherEntrega('retirada', this)">
+                    <input type="radio" name="entrega" checked>
+                    <div class="texto-opcao">
+                        <strong>Retirar na loja</strong>
+                        <span>Sem taxa de entrega</span>
+                    </div>
+                </div>
+
+                <div class="opcao-entrega" onclick="escolherEntrega('endereco', this)">
+                    <input type="radio" name="entrega">
+                    <div class="texto-opcao">
+                        <strong>Entregar no meu endereco</strong>
+                        <span>Taxa de entrega de R$ 6,00</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="resumo-valores">
+                <div class="linha-valor">
+                    <span>Subtotal</span>
+                    <span id="valorSubtotalEntrega">R$ 0,00</span>
+                </div>
+                <div class="linha-valor" id="linhaTaxaEntrega" style="display: none;">
+                    <span>Taxa de entrega</span>
+                    <span id="valorTaxa">R$ 6,00</span>
+                </div>
+                <div class="linha-valor total">
+                    <span>Total</span>
+                    <span id="valorTotalCarrinho">R$ 0,00</span>
+                </div>
+            </div>
+
+            <div class="area-botao-fixo">
+                <button class="botao-cadastrar" onclick="irParaPagamento()">Ir para pagamento</button>
+            </div>
+
+        </div>
+
+<!-- escolher forma de pagamento -->
+        <div id="etapaPagamento" style="display: none;">
+
+            <div style="padding: 16px;">
+
+                <div class="opcao-pagamento selecionada" onclick="escolherPagamento('pix', this)">
+                    <input type="radio" name="pagamento" checked>
+                    <span>Pix</span>
+                </div>
+
+                <div class="opcao-pagamento" onclick="escolherPagamento('cartao', this)">
+                    <input type="radio" name="pagamento">
+                    <span>Cartao de credito</span>
+                </div>
+
+                <div class="opcao-pagamento" onclick="escolherPagamento('dinheiro', this)">
+                    <input type="radio" name="pagamento">
+                    <span>Dinheiro na entrega</span>
+                </div>
+
+            </div>
+
+            <div class="resumo-valores">
+                <div class="linha-valor total">
+                    <span>Total a pagar</span>
+                    <span id="valorTotalPagamento">R$ 0,00</span>
+                </div>
+            </div>
+
+            <div class="area-botao-fixo">
+                <button class="botao-cadastrar" onclick="confirmarPagamento()">Confirmar pagamento</button>
+            </div>
+
+        </div>
+
+<!-- processando o pagamento -->
+        <div id="etapaProcessando" style="display: none;">
+            <div class="caixa-processando">
+                <div class="carregando"></div>
+                <p>Enviando pagamento, aguarde...</p>
+            </div>
+        </div>
+
+  <!-- pagamento aprovado -->
+        <div id="etapaSucesso" style="display: none;">
+            <div class="caixa-sucesso">
+                <div class="marca-sucesso">&#10003;</div>
+                <h2>Pagamento aprovado!</h2>
+                <p id="textoMensagemSucesso" style="margin-top: 10px; color: #777;">Seu pedido ja foi enviado para a cozinha.</p>
+                <button class="botao-cadastrar" style="margin-top: 25px;" onclick="window.location.href='pedido.html'">Acompanhar pedido</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="js/dados.js"></script>
+    <script src="js/usuario.js"></script>
+    <script src="js/carrinho.js"></script>
+    <script src="js/pedido.js"></script>
+    <script>
+
+        var usuarioAtual = exigirLogin()
+        var formaPagamentoEscolhida = "pix"
+        var tipoEntregaEscolhido = "retirada"
+        var taxaDeEntrega = 6.00
+
+        function iniciarTelaCarrinho() {
+            mostrarItensDoCarrinho()
+        }
+
+        function mostrarItensDoCarrinho() {
+            var carrinho = pegarCarrinho()
+            var listaHtml = ""
+
+            if (carrinho.length == 0) {
+                listaHtml = "<p style='padding: 30px; text-align: center; color: #999;'>Seu carrinho esta vazio.</p>"
+            }
+
+            for (var i = 0; i < carrinho.length; i++) {
+                var item = buscarItemPorId(carrinho[i].idItem)
+                if (item != null) {
+                    var precoTotalItem = item.preco * carrinho[i].quantidade
+
+                    listaHtml = listaHtml + "<div class='item-carrinho'>"
+                    listaHtml = listaHtml + "<img src='" + item.imagem + "' class='imagem-item' alt='" + item.nome + "'>"
+                    listaHtml = listaHtml + "<div class='info-item'>"
+                    listaHtml = listaHtml + "<h4>" + item.nome + "</h4>"
+                    listaHtml = listaHtml + "<p>Quantidade: " + carrinho[i].quantidade + "</p>"
+                    listaHtml = listaHtml + "<span class='preco-item'>R$ " + precoTotalItem.toFixed(2).replace(".", ",") + "</span>"
+                    listaHtml = listaHtml + "</div></div>"
+                }
+            }
+
+            document.getElementById("listaItensCarrinho").innerHTML = listaHtml
+
+            var subtotal = calcularTotalCarrinho()
+
+            document.getElementById("valorSubtotal").innerText = "R$ " + subtotal.toFixed(2).replace(".", ",")
+            document.getElementById("valorTotalItens").innerText = "R$ " + subtotal.toFixed(2).replace(".", ",")
+        }
+
+        function irParaEntrega() {
+            var carrinho = pegarCarrinho()
+            if (carrinho.length == 0) {
+                alert("Adicione itens ao carrinho antes de continuar.")
+                return
+            }
+
+            document.getElementById("etapaCarrinho").style.display = "none"
+            document.getElementById("etapaEntrega").style.display = "block"
+            document.getElementById("tituloTopo").innerText = "Entrega"
+
+            atualizarValoresEntrega()
+        }
+
+        function escolherEntrega(tipo, elementoClicado) {
+            tipoEntregaEscolhido = tipo
+
+            var opcoes = document.querySelectorAll(".opcao-entrega")
+            for (var i = 0; i < opcoes.length; i++) {
+                opcoes[i].classList.remove("selecionada")
+            }
+            elementoClicado.classList.add("selecionada")
+
+            atualizarValoresEntrega()
+        }
+
+        function atualizarValoresEntrega() {
+            var subtotal = calcularTotalCarrinho()
+            var taxaAplicada = 0
+
+            if (tipoEntregaEscolhido == "endereco") {
+                taxaAplicada = taxaDeEntrega
+                document.getElementById("linhaTaxaEntrega").style.display = "flex"
+            } else {
+                taxaAplicada = 0
+                document.getElementById("linhaTaxaEntrega").style.display = "none"
+            }
+
+            var total = subtotal + taxaAplicada
+
+            document.getElementById("valorSubtotalEntrega").innerText = "R$ " + subtotal.toFixed(2).replace(".", ",")
+            document.getElementById("valorTotalCarrinho").innerText = "R$ " + total.toFixed(2).replace(".", ",")
+            document.getElementById("valorTotalPagamento").innerText = "R$ " + total.toFixed(2).replace(".", ",")
+        }
+
+        function irParaPagamento() {
+            document.getElementById("etapaEntrega").style.display = "none"
+            document.getElementById("etapaPagamento").style.display = "block"
+            document.getElementById("tituloTopo").innerText = "Pagamento"
+        }
+
+        function escolherPagamento(forma, elementoClicado) {
+            formaPagamentoEscolhida = forma
+
+            var opcoes = document.querySelectorAll(".opcao-pagamento")
+            for (var i = 0; i < opcoes.length; i++) {
+                opcoes[i].classList.remove("selecionada")
+            }
+            elementoClicado.classList.add("selecionada")
+        }
+
+        function confirmarPagamento() {
+            document.getElementById("etapaPagamento").style.display = "none"
+            document.getElementById("etapaProcessando").style.display = "block"
+            document.getElementById("tituloTopo").innerText = "Processando"
+
+    // processando o pagamento
+            setTimeout(function () {
+                document.getElementById("etapaProcessando").style.display = "none"
+                document.getElementById("etapaSucesso").style.display = "block"
+                document.getElementById("tituloTopo").innerText = "Pedido confirmado"
+
+                if (tipoEntregaEscolhido == "retirada") {
+                    document.getElementById("textoMensagemSucesso").innerText = "Seu pedido ja foi enviado para a cozinha. Vamos te avisar quando estiver pronto para retirada."
+                } else {
+                    document.getElementById("textoMensagemSucesso").innerText = "Seu pedido ja foi enviado para a cozinha e sera entregue no seu endereco."
+                }
+
+                criarNovoPedido(formaPagamentoEscolhida, tipoEntregaEscolhido)
+            }, 2000)
+        }
+
+        iniciarTelaCarrinho()
+
+    </script>
+
+</body>
+</html>

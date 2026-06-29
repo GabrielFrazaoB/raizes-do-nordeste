@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil - Raizes do Nordeste</title>
+    <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="cabecalho-perfil">
+            <div class="circulo-inicial" id="circuloInicial">?</div>
+            <strong id="nomeCompletoPerfil">-</strong>
+        </div>
+
+        <div class="linha-info-perfil">
+            <span>Email</span>
+            <strong id="emailPerfil">-</strong>
+        </div>
+
+        <div class="linha-info-perfil">
+            <span>Endereco</span>
+            <strong id="enderecoPerfil">-</strong>
+        </div>
+
+        <div class="linha-info-perfil">
+            <span>Unidade mais proxima</span>
+            <strong id="unidadePerfil">-</strong>
+        </div>
+
+        <div class="texto-lgpd-perfil">
+           Suas informações não são compartilhadas com ninguém nem com nenhuma outra plataforma.
+            Seus dados são usados apenas para o funcionamento deste aplicativo (cadastro, pedidos e
+            programa de fidelidade), de acordo com a Lei Geral de Proteção de Dados (LGPD).
+
+        </div>
+
+        <button class="botao-sair" onclick="clicarSair()">Sair da conta</button>
+
+        <div class="menu-inferior">
+            <a href="principal.html">Inicio</a>
+            <a href="pedido.html">Pedido</a>
+            <a href="fidelidade.html">Fidelidade</a>
+            <a href="perfil.html" class="ativo">Perfil</a>
+        </div>
+
+    </div>
+
+    <script src="js/dados.js"></script>
+    <script src="js/usuario.js"></script>
+    <script>
+
+        var usuarioAtual = exigirLogin()
+
+        function iniciarTelaPerfil() {
+            if (usuarioAtual == null) {
+                return
+            }
+
+            document.getElementById("nomeCompletoPerfil").innerText = usuarioAtual.nome
+            document.getElementById("emailPerfil").innerText = usuarioAtual.email
+            document.getElementById("enderecoPerfil").innerText = usuarioAtual.endereco
+            document.getElementById("circuloInicial").innerText = usuarioAtual.nome.charAt(0).toUpperCase()
+
+            var unidade = buscarUnidadePorId(usuarioAtual.idUnidade)
+            if (unidade != null) {
+                document.getElementById("unidadePerfil").innerText = unidade.nome
+            }
+        }
+
+        function clicarSair() {
+            fazerLogout()
+            window.location.href = "index.html"
+        }
+
+        iniciarTelaPerfil()
+
+    </script>
+
+</body>
+</html>

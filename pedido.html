@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedido - Raizes do Nordeste</title>
+    <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="topo-pagina">
+            <span>Meu Pedido</span>
+        </div>
+
+        <div id="areaSemPedido" class="mensagem-sem-pedido" style="display: none;">
+            <p>Voce ainda nao tem nenhum pedido.</p>
+        </div>
+
+        <div id="areaComPedido" style="display: none;">
+
+            <div class="caixa-numero-pedido">
+                Pedido numero <span id="textoNumeroPedido">-</span>
+                <br>
+                <span id="textoTipoEntrega" style="font-size: 12px; font-weight: normal;"></span>
+            </div>
+
+            <div class="lista-status">
+                <div class="passo-status" id="passoConfirmado">Pedido confirmado</div>
+                <div class="passo-status" id="passoPreparo">Em preparo</div>
+                <div class="passo-status" id="passoPronto">Pronto</div>
+                <div class="passo-status" id="passoCaminho">A caminho</div>
+                <div class="passo-status" id="passoEntregue">Entregue</div>
+            </div>
+
+        </div>
+
+        <div class="menu-inferior">
+            <a href="principal.html">Inicio</a>
+            <a href="pedido.html" class="ativo">Pedido</a>
+            <a href="fidelidade.html">Fidelidade</a>
+            <a href="perfil.html">Perfil</a>
+        </div>
+
+    </div>
+
+    <script src="js/usuario.js"></script>
+    <script src="js/pedido.js"></script>
+    <script>
+
+        var usuarioAtual = exigirLogin()
+
+        function iniciarTelaPedido() {
+            var pedido = pegarPedidoAtual()
+
+            if (pedido == null) {
+                document.getElementById("areaSemPedido").style.display = "block"
+                document.getElementById("areaComPedido").style.display = "none"
+                return
+            }
+
+            document.getElementById("areaSemPedido").style.display = "none"
+            document.getElementById("areaComPedido").style.display = "block"
+
+            atualizarTelaComPedido()
+        }
+
+        function atualizarTelaComPedido() {
+            var pedido = atualizarEtapaPedido()
+
+            if (pedido == null) {
+                return
+            }
+
+            document.getElementById("textoNumeroPedido").innerText = pedido.numero
+
+            if (pedido.tipoEntrega == "retirada") {
+                document.getElementById("textoTipoEntrega").innerText = "Retirada na loja"
+                document.getElementById("passoCaminho").innerText = "Pronto para retirar"
+            } else {
+                document.getElementById("textoTipoEntrega").innerText = "Entrega no endereco"
+                document.getElementById("passoCaminho").innerText = "A caminho"
+            }
+
+            var idsDosPassos = ["passoConfirmado", "passoPreparo", "passoPronto", "passoCaminho", "passoEntregue"]
+
+            for (var i = 0; i < idsDosPassos.length; i++) {
+                var elementoPasso = document.getElementById(idsDosPassos[i])
+                if (i <= pedido.etapaAtual) {
+                    elementoPasso.classList.add("feito")
+                } else {
+                    elementoPasso.classList.remove("feito")
+                }
+            }
+        }
+
+        iniciarTelaPedido()
+
+// avancando etapa sozinho
+        setInterval(atualizarTelaComPedido, 3000)
+
+    </script>
+
+</body>
+</html>

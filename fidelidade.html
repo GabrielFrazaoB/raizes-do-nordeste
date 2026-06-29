@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fidelidade - Raizes do Nordeste</title>
+    <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="topo-pagina">
+            <span>Fidelidade</span>
+        </div>
+
+        <div class="caixa-pontos-fidelidade">
+            <span>Voce tem</span>
+            <div class="numero-pontos" id="textoPontosFidelidade">0</div>
+            <span>pontos acumulados</span>
+        </div>
+
+        <div class="explicacao-fidelidade">
+            <p>
+                A cada pedido finalizado, voce ganha <strong>10 pontos</strong> de fidelidade.
+            </p>
+            <p>
+                Quando voce chegar a <strong>150 pontos</strong>, ganha <strong>1 prato gratuitamente</strong>.
+            </p>
+        </div>
+
+        <div class="menu-inferior">
+            <a href="principal.html">Inicio</a>
+            <a href="pedido.html">Pedido</a>
+            <a href="fidelidade.html" class="ativo">Fidelidade</a>
+            <a href="perfil.html">Perfil</a>
+        </div>
+
+    </div>
+
+    <script src="js/usuario.js"></script>
+    <script>
+
+        var usuarioAtual = exigirLogin()
+
+        function iniciarTelaFidelidade() {
+            if (usuarioAtual == null) {
+                return
+            }
+
+            document.getElementById("textoPontosFidelidade").innerText = usuarioAtual.pontos
+        }
+
+        iniciarTelaFidelidade()
+
+    </script>
+
+</body>
+</html>

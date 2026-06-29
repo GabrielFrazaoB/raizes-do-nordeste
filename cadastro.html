@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro - Raizes do Nordeste</title>
+    <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+
+
+    <div class="caixa-formulario">
+
+        <h1 class="logo-topo">Criar Conta</h1>
+
+        <div class="grupo-campo">
+            <label for="campoNome">Nome completo</label>
+            <input type="text" id="campoNome" placeholder="Digite seu nome completo">
+        </div>
+
+        <div class="grupo-campo">
+            <label for="campoEmailCadastro">Email</label>
+            <input type="text" id="campoEmailCadastro" placeholder="Digite seu email">
+        </div>
+
+        <div class="grupo-campo">
+            <label for="campoSenhaCadastro">Senha</label>
+            <input type="password" id="campoSenhaCadastro" placeholder="Digite uma senha">
+        </div>
+
+        <div class="grupo-campo">
+            <label for="campoConfirmarSenha">Confirmar senha</label>
+            <input type="password" id="campoConfirmarSenha" placeholder="Digite a senha novamente">
+        </div>
+
+        <div class="grupo-campo">
+            <label for="campoUnidade">Unidade mais proxima</label>
+            <select id="campoUnidade">
+                <option value="">Selecione uma unidade</option>
+                <option value="recife">Recife - PE</option>
+                <option value="brasilia">Brasilia - DF</option>
+                <option value="riodejaneiro">Rio de Janeiro - RJ</option>
+                <option value="saopaulo">Sao Paulo - SP</option>
+                <option value="balneario">Balneario Camboriu - SC</option>
+            </select>
+        </div>
+
+        <div class="grupo-campo">
+            <label for="campoEndereco">Endereço de sua residencia</label>
+            <input type="text" id="campoEndereco" placeholder="Rua, numero, bairro">
+        </div>
+
+        <div class="grupo-campo">
+            <label for="campoCidade">Cidade</label>
+            <input type="text" id="campoCidade" placeholder="Digite sua cidade">
+        </div>
+
+        <p id="mensagemErroCadastro" class="mensagem-erro" style="display: none;"></p>
+
+        <div class="linha-checkbox">
+            <input type="checkbox" id="checkboxLgpd">
+            <label for="checkboxLgpd">
+                Li e concordo com a Politica de Privacidade e com o tratamento dos meus dados conforme a LGPD.
+            </label>
+        </div>
+
+        <button class="link-politica" onclick="abrirAvisoPrivacidade()">Politica de Privacidade</button>
+
+        <button class="botao-cadastrar" onclick="tentarCadastro()" style="margin-top: 18px;">Cadastrar</button>
+
+    </div>
+
+
+    
+<!-- mensagem de LGPD -->
+    <div class="fundo-aviso" id="janelaAvisoPrivacidade">
+        <div class="caixa-aviso">
+            <h3>Politica de Privacidade</h3>
+            <p>
+                Suas informacoes nao serao compartilhadas com ninguem e nenhuma outra plataforma,
+                seus dados apenas serao usadas para funcionamento deste aplicativo, ao aceitar
+                voce declara que leu e concorda com esta Politica de Privacidade e com o tratamento
+                dos seus dados de acordo com a Lei Geral de Protecao de Dados (LGPD).
+            </p>
+            <button onclick="fecharAvisoPrivacidade()">Entendi</button>
+        </div>
+    </div>
+
+    <script src="js/usuario.js"></script>
+    <script>
+        function abrirAvisoPrivacidade() {
+            document.getElementById("janelaAvisoPrivacidade").classList.add("mostrar")
+        }
+
+        function fecharAvisoPrivacidade() {
+            document.getElementById("janelaAvisoPrivacidade").classList.remove("mostrar")
+        }
+
+        function tentarCadastro() {
+            var nome = document.getElementById("campoNome").value
+            var email = document.getElementById("campoEmailCadastro").value
+            var senha = document.getElementById("campoSenhaCadastro").value
+            var confirmarSenha = document.getElementById("campoConfirmarSenha").value
+            var unidade = document.getElementById("campoUnidade").value
+            var endereco = document.getElementById("campoEndereco").value
+            var cidade = document.getElementById("campoCidade").value
+            var aceitouLgpd = document.getElementById("checkboxLgpd").checked
+            var mensagemErro = document.getElementById("mensagemErroCadastro")
+
+            if (nome == "" || email == "" || senha == "" || unidade == "" || endereco == "" || cidade == "") {
+                mensagemErro.innerText = "Preencha todos os campos antes de continuar."
+                mensagemErro.style.display = "block"
+                return
+            }
+
+// tem que ter @ e .com pra ser email valido
+            if (email.indexOf("@") == -1 || email.indexOf(".com") == -1) {
+                mensagemErro.innerText = "Digite um email valido (precisa ter @ e .com)."
+                mensagemErro.style.display = "block"
+                return
+            }
+
+            if (senha != confirmarSenha) {
+                mensagemErro.innerText = "As senhas estao diferentes."
+                mensagemErro.style.display = "block"
+                return
+            }
+
+            if (aceitouLgpd == false) {
+                mensagemErro.innerText = "Voce precisa aceitar a Politica de Privacidade para se cadastrar."
+                mensagemErro.style.display = "block"
+                return
+            }
+
+            if (verificarEmailExiste(email) == true) {
+                mensagemErro.innerText = "Ja existe uma conta cadastrada com esse email."
+                mensagemErro.style.display = "block"
+                return
+            }
+
+            mensagemErro.style.display = "none"
+
+            var enderecoCompleto = endereco + " - " + cidade
+            var novoUsuario = cadastrarUsuario(nome, email, senha, unidade, enderecoCompleto)
+            salvarUsuarioLogado(novoUsuario)
+
+            window.location.href = "principal.html"
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Raizes do Nordeste</title>
+    <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+    <div class="caixa-formulario">
+
+        <h1 class="logo-topo">Raizes do Nordeste</h1>
+
+        <div class="grupo-campo">
+            <label for="campoEmail">Login (email)</label>
+            <input type="text" id="campoEmail" placeholder="Digite seu email">
+        </div>
+
+        <div class="grupo-campo">
+            <label for="campoSenha">Senha</label>
+            <input type="password" id="campoSenha" placeholder="Digite sua senha">
+        </div>
+
+        <p id="mensagemErroLogin" class="mensagem-erro" style="display: none;"></p>
+
+        <button class="botao-entrar" onclick="tentarLogin()">Entrar</button>
+
+        <p class="texto-pergunta">Ainda nao possui conta? Cadastre-se abaixo</p>
+
+        <button class="botao-secundario" onclick="window.location.href='cadastro.html'">Cadastrar</button>
+
+    </div>
+
+    <script src="js/usuario.js"></script>
+    <script>
+        function tentarLogin() {
+            var email = document.getElementById("campoEmail").value
+            var senha = document.getElementById("campoSenha").value
+            var mensagemErro = document.getElementById("mensagemErroLogin")
+
+            if (email == "" || senha == "") {
+                mensagemErro.innerText = "Preencha o email e a senha."
+                mensagemErro.style.display = "block"
+                return
+            }
+
+            var usuario = fazerLogin(email, senha)
+
+            if (usuario != null) {
+                salvarUsuarioLogado(usuario)
+                window.location.href = "principal.html"
+            } else {
+                mensagemErro.innerText = "Email ou senha incorretos."
+                mensagemErro.style.display = "block"
+            }
+        }
+    </script>
+
+</body>
+</html>

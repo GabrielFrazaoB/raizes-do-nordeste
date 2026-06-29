@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio - Raizes do Nordeste</title>
+    <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="cabecalho-principal">
+            <div class="saudacao" id="textoSaudacao">Bem-vindo</div>
+
+            <div class="linha-pontos">
+                <span>Programa de fidelidade</span>
+                <strong id="textoPontos">0 pontos</strong>
+            </div>
+
+            <div class="nome-unidade-topo" id="textoUnidade">Unidade: -</div>
+        </div>
+
+        <h2 class="titulo-secao">Escolha seu pedido</h2>
+
+        <div class="lista-categorias">
+            <button class="botao-categoria selecionada" onclick="filtrarCategoria('pratos')">Pratos</button>
+            <button class="botao-categoria" onclick="filtrarCategoria('sobremesas')">Sobremesas</button>
+            <button class="botao-categoria" onclick="filtrarCategoria('bebidas')">Bebidas</button>
+        </div>
+
+        <div id="listaDeItens">
+    <!-- os itens do cardapio -->
+        </div>
+
+        <div class="aviso-flutuante" id="avisoFlutuante"></div>
+
+        <button class="barra-carrinho" id="barraCarrinho" onclick="window.location.href='carrinho.html'">
+            <span id="textoQuantidadeCarrinho">0 itens</span>
+            <span id="textoValorCarrinho">R$ 0,00</span>
+        </button>
+
+        <div class="menu-inferior">
+            <a href="principal.html" class="ativo">Inicio</a>
+            <a href="pedido.html">Pedido</a>
+            <a href="fidelidade.html">Fidelidade</a>
+            <a href="perfil.html">Perfil</a>
+        </div>
+
+    </div>
+
+    <script src="js/dados.js"></script>
+    <script src="js/usuario.js"></script>
+    <script src="js/carrinho.js"></script>
+    <script>
+
+        var usuarioAtual = exigirLogin()
+        var categoriaSelecionada = "pratos"
+        var cardapioDaMinhaUnidade = []
+
+        function iniciarTelaPrincipal() {
+            if (usuarioAtual == null) {
+                return
+            }
+
+            var primeiroNome = usuarioAtual.nome.split(" ")[0]
+            document.getElementById("textoSaudacao").innerText = "Ola, " + primeiroNome
+            document.getElementById("textoPontos").innerText = usuarioAtual.pontos + " pontos"
+
+            var unidade = buscarUnidadePorId(usuarioAtual.idUnidade)
+            if (unidade != null) {
+                document.getElementById("textoUnidade").innerText = "Unidade: " + unidade.nome
+            }
+
+            cardapioDaMinhaUnidade = montarCardapioDaUnidade(usuarioAtual.idUnidade)
+
+            mostrarItensNaTela()
+            atualizarBarraCarrinho()
+        }
+
+        function filtrarCategoria(categoria) {
+            categoriaSelecionada = categoria
+
+            var botoes = document.querySelectorAll(".botao-categoria")
+            for (var i = 0; i < botoes.length; i++) {
+                botoes[i].classList.remove("selecionada")
+            }
+            event.target.classList.add("selecionada")
+
+            mostrarItensNaTela()
+        }
+
+        function mostrarItensNaTela() {
+            var listaHtml = ""
+
+            for (var i = 0; i < cardapioDaMinhaUnidade.length; i++) {
+                var item = cardapioDaMinhaUnidade[i]
+
+                if (item.categoria == categoriaSelecionada) {
+                    var quantidade = pegarQuantidadeNoCarrinho(item.id)
+
+                    listaHtml = listaHtml + "<div class='item-cardapio'>"
+                    listaHtml = listaHtml + "<img src='" + item.imagem + "' class='imagem-item' alt='" + item.nome + "'>"
+                    listaHtml = listaHtml + "<div class='info-item'>"
+                    listaHtml = listaHtml + "<h4>" + item.nome + "</h4>"
+                    listaHtml = listaHtml + "<p>" + item.descricao + "</p>"
+                    listaHtml = listaHtml + "<div class='linha-preco-botao'>"
+                    listaHtml = listaHtml + "<span class='preco-item'>R$ " + item.preco.toFixed(2).replace(".", ",") + "</span>"
+
+                    if (quantidade == 0) {
+                        listaHtml = listaHtml + "<button class='botao-adicionar' onclick=\"clicarAdicionar('" + item.id + "')\">+</button>"
+                    } else {
+                        listaHtml = listaHtml + "<div class='controle-quantidade'>"
+                        listaHtml = listaHtml + "<button onclick=\"clicarDiminuir('" + item.id + "')\">-</button>"
+                        listaHtml = listaHtml + "<span>" + quantidade + "</span>"
+                        listaHtml = listaHtml + "<button onclick=\"clicarAdicionar('" + item.id + "')\">+</button>"
+                        listaHtml = listaHtml + "</div>"
+                    }
+
+                    listaHtml = listaHtml + "</div></div></div>"
+                }
+            }
+
+            if (listaHtml == "") {
+                listaHtml = "<p style='padding: 20px; color: #999; text-align: center;'>Nenhum item nessa categoria.</p>"
+            }
+
+            document.getElementById("listaDeItens").innerHTML = listaHtml
+        }
+
+        function clicarAdicionar(idItem) {
+            adicionarNoCarrinho(idItem)
+            mostrarItensNaTela()
+            atualizarBarraCarrinho()
+        }
+
+        function clicarDiminuir(idItem) {
+            diminuirDoCarrinho(idItem)
+            mostrarItensNaTela()
+            atualizarBarraCarrinho()
+        }
+
+        function atualizarBarraCarrinho() {
+            var quantidadeTotal = contarItensCarrinho()
+            var barra = document.getElementById("barraCarrinho")
+
+            if (quantidadeTotal > 0) {
+                barra.classList.add("mostrar")
+                var valorTotal = calcularTotalCarrinho()
+                document.getElementById("textoQuantidadeCarrinho").innerText = quantidadeTotal + " itens no carrinho"
+                document.getElementById("textoValorCarrinho").innerText = "R$ " + valorTotal.toFixed(2).replace(".", ",")
+            } else {
+                barra.classList.remove("mostrar")
+            }
+        }
+
+        iniciarTelaPrincipal()
+
+    </script>
+
+</body>
+</html>
